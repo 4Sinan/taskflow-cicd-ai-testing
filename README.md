@@ -1,6 +1,19 @@
-# TaskFlow - Akıllı Görev ve Süreç Yönetim Sistemi
+# TaskFlow - Görev ve Süreç Yönetim Sistemi
 
-Java (Spring Boot), JUnit, Selenium, CI/CD ve AI Agent destekli yazılım test otomasyonu projesi.
+Java (Spring Boot) ile yazılmış bir görev takip uygulaması ve CI/CD projesi.
 
-## Pipeline Akışı
-`Code Commit -> Unit Test -> Integration Test -> E2E Test -> AI Agent Test -> Deploy`
+## Özellikler
+- Görev ekleme, listeleme ve silme
+- Durum akışı: YAPILACAK -> DEVAM EDIYOR -> TAMAMLANDI
+
+## Çalıştırma
+`./mvnw spring-boot:run` komutundan sonra http://localhost:8080
+
+## Testler ve Pipeline
+| Aşama | Durum |
+|---|---|
+| Unit Test (JUnit) | Hazır |
+| Integration Test | Hazır |
+| E2E Test (Selenium) | Yapılacak |
+| AI Agent Test | Yapılacak |
+| Deploy | Yapılacak |
