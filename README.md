@@ -15,6 +15,7 @@ Bir aşama başarısız olursa sonraki aşamalar çalışmaz.
 
 | Aşama | Açıklama |
 |---|---|
+| Build | Maven ile kod derlenir |
 | Unit Test | JUnit ile görev kuralları |
 | Integration Test | HTTP isteği, uygulama ve veritabanı birlikte |
 | E2E Test | Selenium ile ekle, ilerlet, sil |
