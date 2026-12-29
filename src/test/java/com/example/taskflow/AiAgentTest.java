@@ -26,7 +26,7 @@ import tools.jackson.databind.json.JsonMapper;
 class AiAgentTest {
 
     private static final String GEMINI =
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent";
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 
     private static final String PROMPT = """
             Bir gorev takip uygulamasi icin 6 farkli test senaryosu uret.
