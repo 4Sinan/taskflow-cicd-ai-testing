@@ -4,10 +4,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseBuilder;
+import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType;
 
 class TaskServiceTest {
 
-    private final TaskService service = new TaskService();
+    // Her test icin bos, gecici bir veritabani
+    private final TaskService service = new TaskService(JdbcClient.create(
+            new EmbeddedDatabaseBuilder()
+                    .setType(EmbeddedDatabaseType.H2)
+                    .generateUniqueName(true)
+                    .addScript("schema.sql")
+                    .build()));
 
     @Test
     void yeniGorevYapilacakOlur() {

@@ -1,9 +1,8 @@
 package com.example.taskflow;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -11,35 +10,44 @@ public class TaskService {
 
     public record Task(int id, String title, String status) {}
 
-    private final Map<Integer, Task> tasks = new LinkedHashMap<>();
-    private int nextId = 1;
+    private final JdbcClient db;
+
+    public TaskService(JdbcClient db) {
+        this.db = db;
+    }
 
     public List<Task> list() {
-        return new ArrayList<>(tasks.values());
+        return db.sql("SELECT id, title, status FROM tasks ORDER BY id")
+                .query(Task.class).list();
     }
 
     public Task add(String title) {
         if (title == null || title.isBlank()) {
             throw new IllegalArgumentException("Baslik bos olamaz");
         }
-        Task task = new Task(nextId++, title.trim(), "YAPILACAK");
-        tasks.put(task.id(), task);
-        return task;
+        GeneratedKeyHolder key = new GeneratedKeyHolder();
+        db.sql("INSERT INTO tasks (title, status) VALUES (?, 'YAPILACAK')")
+                .param(title.trim())
+                .update(key, "id");
+        return find(key.getKey().intValue());
     }
 
     // YAPILACAK -> DEVAM EDIYOR -> TAMAMLANDI (adim atlanamaz)
     public Task advance(int id) {
-        Task old = tasks.get(id);
-        if (old == null) {
-            throw new IllegalArgumentException("Gorev bulunamadi");
-        }
-        String next = old.status().equals("YAPILACAK") ? "DEVAM EDIYOR" : "TAMAMLANDI";
-        Task updated = new Task(id, old.title(), next);
-        tasks.put(id, updated);
-        return updated;
+        String next = find(id).status().equals("YAPILACAK") ? "DEVAM EDIYOR" : "TAMAMLANDI";
+        db.sql("UPDATE tasks SET status = ? WHERE id = ?")
+                .param(next).param(id).update();
+        return find(id);
     }
 
     public void delete(int id) {
-        tasks.remove(id);
+        db.sql("DELETE FROM tasks WHERE id = ?").param(id).update();
+    }
+
+    private Task find(int id) {
+        return db.sql("SELECT id, title, status FROM tasks WHERE id = ?")
+                .param(id)
+                .query(Task.class).optional()
+                .orElseThrow(() -> new IllegalArgumentException("Gorev bulunamadi"));
     }
 }
