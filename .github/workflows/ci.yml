@@ -51,3 +51,24 @@ jobs:
           name: ai-agent-raporu
           path: target/ai-agent-raporu.md
           if-no-files-found: error
+
+  deploy:
+    needs: ai-agent-test
+    runs-on: ubuntu-latest
+    environment: test
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Paketle
+        run: bash mvnw -B package -DskipTests
+      - uses: actions/upload-artifact@v6
+        with:
+          name: taskflow-uygulama
+          path: target/taskflow-0.0.1-SNAPSHOT.jar
+      - name: Test ortaminda calistir ve kontrol et
+        run: |
+          java -jar target/taskflow-0.0.1-SNAPSHOT.jar &
+          curl --fail --retry 20 --retry-delay 3 --retry-connrefused http://localhost:8080 | grep TaskFlow
